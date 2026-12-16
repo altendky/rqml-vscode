@@ -27,7 +27,12 @@ function openTraceFile(specUri: vscode.Uri, locator: string): vscode.Command | u
   }
 
   const fileUri = vscode.Uri.joinPath(specUri, '..', filePath);
-  const line = Number(/^L([1-9]\d*)(?:-L[1-9]\d*)?$/.exec(fragment ?? '')?.[1]);
+  const lineReference = /^L([1-9]\d*)(?:-L[1-9]\d*)?$/.exec(fragment ?? '');
+  if (fragment && !lineReference) {
+    return { command: 'rqml-vscode.openTraceSymbol', title: 'Open Linked Symbol', arguments: [fileUri, fragment] };
+  }
+
+  const line = Number(lineReference?.[1]);
   const options = Number.isSafeInteger(line)
     ? { selection: new vscode.Range(line - 1, 0, line - 1, 0) }
     : undefined;
